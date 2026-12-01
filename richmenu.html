@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>สร้างรูป Rich Menu สำหรับ LINE</title>
+
+<style>
+:root {
+  --bg: #f4f6fa; --surface: #fff; --border: #e5e9f0; --text: #0f172a;
+  --muted: #8a97a8; --brand: #1d4ed8; --brand-soft: #eef4ff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text); padding: 28px 20px 60px;
+  font-family: "Sarabun", "IBM Plex Sans Thai", "Leelawadee UI", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.6;
+}
+.wrap { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 22px; margin-bottom: 4px; }
+.sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; margin-bottom: 18px;
+}
+.panel h2 { font-size: 16px; margin-bottom: 12px; }
+
+#preview { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); display: block; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px; margin-top: 16px;
+  background: var(--brand); color: #fff; border: none; border-radius: 10px;
+  font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { background: #1a43bd; }
+.btn.ghost { background: #fff; color: var(--text); border: 1px solid #d7dee8; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f1f4f8; vertical-align: top; }
+th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+code {
+  font-family: Consolas, monospace; font-size: 13px; background: #f8fafc;
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; word-break: break-all;
+}
+.pos { display: inline-block; width: 26px; height: 26px; border-radius: 7px; background: var(--brand-soft);
+       color: var(--brand); font-size: 12px; font-weight: 700; text-align: center; line-height: 26px; }
+ol { margin: 8px 0 0 20px; }
+ol li { margin-bottom: 7px; }
+.note { background: #fdf3e3; border: 1px solid #f3dcae; color: #b45309;
+        border-radius: 10px; padding: 12px 14px; font-size: 13.5px; margin-top: 14px; }
+.ip-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.ip-row input { height: 40px; padding: 0 12px; border: 1px solid #d7dee8; border-radius: 8px;
+                font-family: inherit; font-size: 14px; width: 260px; }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <h1>🎨 สร้างรูป Rich Menu สำหรับ LINE</h1>
+  <p class="sub">กดปุ่มดาวน์โหลดเพื่อบันทึกรูปขนาด 2500 × 1686 px แล้วนำไปอัปโหลดใน LINE Official Account Manager</p>
+
+  <div class="panel">
+    <h2>ตัวอย่างรูปเมนู</h2>
+    <canvas id="preview" width="2500" height="1686"></canvas>
+    <button class="btn" id="btn-download">⬇ ดาวน์โหลดรูปเมนู</button>
+    <button class="btn ghost" id="btn-redraw">↻ วาดใหม่</button>
+    <span id="filesize" style="margin-left:12px;font-size:13px;color:var(--muted)"></span>
+  </div>
+
+  <div class="panel">
+    <h2>ลิงก์ที่ต้องใส่ในแต่ละช่อง</h2>
+
+    <div class="ip-row">
+      <label style="font-size:13.5px;color:var(--muted)">เลข IP ของเครื่องที่รัน XAMPP</label>
+      <input type="text" id="ip" value="192.168.31.254" />
+      <span style="font-size:12.5px;color:var(--muted)">แก้แล้วลิงก์ด้านล่างจะเปลี่ยนตาม</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th style="width:42px">ช่อง</th><th style="width:190px">ปุ่ม</th><th>ลิงก์ (Action = เปิดลิงก์)</th></tr>
+      </thead>
+      <tbody id="links"></tbody>
+    </table>
+
+    <div class="note">
+      ⚠ ลิงก์เหล่านี้เปิดได้เฉพาะตอนที่มือถืออยู่ใน Wi-Fi วงเดียวกับคอมพิวเตอร์ที่รัน XAMPP
+      และคอมต้องเปิด Apache กับ MySQL ค้างไว้
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>ขั้นตอนตั้งค่าใน LINE</h2>
+    <ol>
+      <li>เข้า <b>LINE Official Account Manager</b> → เมนูซ้าย <b>หน้าจอแชท</b> → <b>ริชเมนู</b> → กด <b>สร้างใหม่</b></li>
+      <li>ตั้งชื่อเมนู (เช่น "เมนูสต็อกสินค้า") และกำหนดช่วงเวลาที่ใช้งาน</li>
+      <li>หัวข้อ <b>เทมเพลต</b> เลือกแบบ <b>ขนาดใหญ่ 4 ช่อง</b> (ตาราง 2×2)</li>
+      <li>กด <b>อัปโหลดรูปภาพ</b> แล้วเลือกไฟล์ที่ดาวน์โหลดจากหน้านี้</li>
+      <li>คลิกแต่ละช่อง (A, B, C, D) แล้วเลือกประเภทเป็น <b>ลิงก์</b> จากนั้นวางลิงก์ตามตารางด้านบน</li>
+      <li>กด <b>บันทึก</b> แล้วเปิดแชทกับ Official Account ในมือถือเพื่อทดสอบกด</li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+
+const W = 2500, H = 1686;
+const CW = W / 2, CH = H / 2;
+
+const CELLS = [
+  { icon: "📦", title: "ดูสต็อกทั้งหมด",  sub: "จำนวนคงเหลือทุกรายการ", from: "#2563eb", to: "#1e3a8a", path: "view.php" },
+  { icon: "⚠️", title: "สินค้าใกล้หมด",   sub: "รายการที่ต้องสั่งเพิ่ม", from: "#f59e0b", to: "#b45309", path: "view.php?f=low" },
+  { icon: "📥", title: "บันทึกเข้า–ออก",  sub: "รับเข้า / เบิกออกสินค้า", from: "#10b981", to: "#047857", path: "index.html#stock" },
+  { icon: "📄", title: "รายงานย้อนหลัง",  sub: "ประวัติการเคลื่อนไหว",  from: "#64748b", to: "#334155", path: "view.php?f=report" },
+];
+
+const canvas = document.getElementById("preview");
+const ctx    = canvas.getContext("2d");
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y,     x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x,     y + h, r);
+  ctx.arcTo(x,     y + h, x,     y,     r);
+  ctx.arcTo(x,     y,     x + w, y,     r);
+  ctx.closePath();
+}
+
+function draw() {
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, W, H);
+
+  const gap = 16;
+
+  CELLS.forEach((cell, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = col * CW + gap / 2, y = row * CH + gap / 2;
+    const w = CW - gap,           h = CH - gap;
+
+    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+    grad.addColorStop(0, cell.from);
+    grad.addColorStop(1, cell.to);
+    ctx.fillStyle = grad;
+    roundRect(x, y, w, h, 28);
+    ctx.fill();
+
+    ctx.save();
+    roundRect(x, y, w, h, 28);
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,.07)";
+    ctx.beginPath();
+    ctx.arc(x + w - 90, y + h - 60, 260, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const cx = x + w / 2;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "190px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
+    ctx.fillText(cell.icon, cx, y + h * 0.34);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 96px 'Sarabun', 'Leelawadee UI', 'Segoe UI', sans-serif";
+    ctx.fillText(cell.title, cx, y + h * 0.63);
+
+    ctx.fillStyle = "rgba(255,255,255,.82)";
+    ctx.font = "54px 'Sarabun', 'Leelawadee UI', 'Segoe UI', sans-serif";
+    ctx.fillText(cell.sub, cx, y + h * 0.78);
+  });
+}
+
+function renderLinks() {
+  const ip = document.getElementById("ip").value.trim() || "192.168.31.254";
+  const tb = document.getElementById("links");
+  tb.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  CELLS.forEach((cell, i) => {
+    const tr = document.createElement("tr");
+
+    const td1 = document.createElement("td");
+    const sp  = document.createElement("span");
+    sp.className = "pos";
+    sp.textContent = labels[i];
+    td1.append(sp);
+
+    const td2 = document.createElement("td");
+    td2.textContent = cell.icon + " " + cell.title;
+
+    const td3 = document.createElement("td");
+    const co  = document.createElement("code");
+    co.textContent = "http://" + ip + "/stock/" + cell.path;
+    td3.append(co);
+
+    tr.append(td1, td2, td3);
+    tb.append(tr);
+  });
+}
+
+document.getElementById("btn-download").onclick = () => {
+  canvas.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "richmenu-stock-2500x1686.jpg";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showSize(blob);
+  }, "image/jpeg", 0.92);
+};
+document.getElementById("btn-redraw").onclick = () => { draw(); updateSize(); };
+
+function showSize(blob) {
+  const kb = Math.round(blob.size / 1024);
+  document.getElementById("filesize").textContent =
+    "ขนาดไฟล์ " + kb + " KB " + (blob.size < 1024 * 1024 ? "(อยู่ในเกณฑ์ ไม่เกิน 1 MB)" : "(เกิน 1 MB อัปโหลดไม่ได้)");
+}
+function updateSize() { canvas.toBlob(showSize, "image/jpeg", 0.92); }
+document.getElementById("ip").addEventListener("input", renderLinks);
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { draw(); updateSize(); });
+} else {
+  draw(); updateSize();
+}
+draw();
+renderLinks();
+</script>
+</body>
+</html>
